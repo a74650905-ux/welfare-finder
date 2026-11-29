@@ -8,7 +8,11 @@ const WORKER_BASE = 'https://welfare-finder-proxy.incheon-airport-helper.workers
 /* 제휴·채널 슬롯: 주소가 정해지면 여기에 넣으면 푸터에 나타납니다. */
 const SITE = {
   blog: 'https://m.blog.naver.com/cherry0426_',
-  partner: null, // { href, title, desc }
+  partner: {
+    href: 'https://m.blog.naver.com/cherry0426_',
+    title: '여행·생활 정보 모아 보기',
+    desc: '이 앱을 만든 사람이 정리한 블로그입니다.',
+  },
 };
 
 const LIFE = [
@@ -305,6 +309,7 @@ function render() {
 
   $('#result-count').textContent = String(matched.length);
   $('#ab-count').textContent = String(matched.length);
+  $('#status').textContent = `조건에 맞는 지원금 ${matched.length}건`;
   render.matchCount = matched.length;
   updateActionbar();
 
@@ -619,6 +624,7 @@ function bind() {
     state.theme.clear();
     state.onlineOnly = false;
     state.q = '';
+    state.themeOpen = false;
     $('#q').value = '';
     $('#age').value = '';
     $('#age-hint').textContent = AGE_BANDS_NOTE;
