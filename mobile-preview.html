@@ -18,9 +18,12 @@
 <h1>모바일 390×844 화면 확인용 페이지 (검색 비공개)</h1>
 <div class="row">
   <div>
-    <div class="device"><iframe src="./" title="숨은 지원금 찾기 모바일 화면" loading="eager"></iframe></div>
-    <p>390 × 844 (Galaxy 기준)</p>
+    <div class="device"><iframe id="frame" title="숨은 지원금 찾기 모바일 화면" loading="eager"></iframe></div>
+    <p>390 × 844 (Galaxy 기준) · 새로 열 때마다 캐시를 비웁니다</p>
   </div>
 </div>
+<script>
+  document.getElementById('frame').src = './?preview=' + Date.now();
+</script>
 </body>
 </html>
