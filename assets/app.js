@@ -40,11 +40,14 @@ const state = {
   onlineOnly: false,
   q: '',
   sort: 'popular',
+  page: 1,
   view: 'find',
   saved: new Set(),
   recent: [],
   openId: null,
 };
+
+const PAGE_SIZE = 20;
 
 const norm = (s) => String(s || '').replace(/[\s·▪・ㆍ]/g, '');
 const $ = (sel) => document.querySelector(sel);
@@ -143,6 +146,7 @@ function chip(label, pressed, onClick) {
 }
 
 function buildChips() {
+  render.signature = null; // 데이터가 바뀌면 첫 결과부터 다시 보여줍니다.
   const lifeCount = (name) => state.items.filter((it) => it.nlife.includes(norm(name))).length;
   const houseCount = (name) => state.items.filter((it) => it.nhouse.includes(norm(name))).length;
   const themeCount = (name) => state.items.filter((it) => it.ntheme.includes(norm(name))).length;
@@ -281,6 +285,11 @@ function itemNode(it) {
 }
 
 function render() {
+  const sig = JSON.stringify([[...state.life].sort(), [...state.house].sort(), [...state.theme].sort(), state.onlineOnly, state.q, state.sort]);
+  if (sig !== render.signature) {
+    render.signature = sig;
+    state.page = 1;
+  }
   const { matched, untagged } = filtered();
 
   $('#result-count').textContent = String(matched.length);
@@ -288,15 +297,21 @@ function render() {
   $('#actionbar').hidden = !(state.view === 'find' && matched.length > 0);
 
   const list = $('#list');
-  list.replaceChildren(...matched.slice(0, 200).map(itemNode));
+  const visible = matched.slice(0, state.page * PAGE_SIZE);
+  list.replaceChildren(...visible.map(itemNode));
+  if (matched.length > visible.length) {
+    list.appendChild(el('li', null, [el('button', {
+      type: 'button',
+      class: 'load-more',
+      onclick: () => { state.page += 1; render(); },
+      text: `더 보기 (${matched.length - visible.length}건 남음)`,
+    })]));
+  }
   $('#empty').hidden = matched.length !== 0;
 
   const note = $('#results-note');
   if (state.items.length && matched.length === state.items.length && !state.life.size && !state.house.size && !state.theme.size && !state.q && !state.onlineOnly) {
     note.textContent = '조건을 고르면 내게 해당하는 지원금만 좁혀 드려요. 지금은 전체 목록입니다.';
-    note.hidden = false;
-  } else if (matched.length > 200) {
-    note.textContent = `상위 200건만 표시하고 있어요. 조건을 더 좁혀 보세요.`;
     note.hidden = false;
   } else {
     note.hidden = true;
@@ -390,7 +405,7 @@ function renderDetailShell(item, detail, status, errorCode) {
 
   const head = el('div', { class: 'd-head' }, [
     el('h2', { id: 'sheet-title', text: item.nm }),
-    el('p', { class: 'd-meta', text: [detail && detail.dept ? detail.dept : item.dept, item.org].filter(Boolean).join(' · ') }),
+    el('p', { class: 'd-meta', text: detail && detail.dept ? detail.dept : [item.dept, item.org].filter(Boolean).join(' · ') }),
   ]);
   frag.appendChild(head);
 
