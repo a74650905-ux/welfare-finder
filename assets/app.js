@@ -263,8 +263,7 @@ function sortItems(list) {
 function itemNode(it) {
   const tags = [];
   if (it.online === 'Y') tags.push(el('span', { class: 'tag tag-online', text: '온라인 신청' }));
-  for (const t of it.life.slice(0, 2)) tags.push(el('span', { class: 'tag', text: t }));
-  for (const t of it.theme.slice(0, 2)) tags.push(el('span', { class: 'tag', text: t }));
+  for (const t of uniqueTags(it).slice(0, 4)) tags.push(el('span', { class: 'tag', text: t }));
 
   return el('li', null, [
     el('button', {
@@ -294,7 +293,8 @@ function render() {
 
   $('#result-count').textContent = String(matched.length);
   $('#ab-count').textContent = String(matched.length);
-  $('#actionbar').hidden = !(state.view === 'find' && matched.length > 0);
+  render.matchCount = matched.length;
+  updateActionbar();
 
   const list = $('#list');
   const visible = matched.slice(0, state.page * PAGE_SIZE);
@@ -391,12 +391,22 @@ function pushRecent(id) {
   renderSaved();
 }
 
+function uniqueTags(it) {
+  const seen = new Set();
+  const out = [];
+  for (const t of [...it.life, ...it.house, ...it.theme]) {
+    const k = norm(t);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+  }
+  return out;
+}
+
 function baseTags(item) {
   const tags = [];
   if (item.online === 'Y') tags.push(el('span', { class: 'tag tag-online', text: '온라인 신청 가능' }));
-  for (const t of item.life) tags.push(el('span', { class: 'tag', text: t }));
-  for (const t of item.house) tags.push(el('span', { class: 'tag', text: t }));
-  for (const t of item.theme) tags.push(el('span', { class: 'tag', text: t }));
+  for (const t of uniqueTags(item)) tags.push(el('span', { class: 'tag', text: t }));
   return tags;
 }
 
@@ -547,6 +557,11 @@ async function loadDetail(id, item) {
 }
 
 /* ── 화면 전환 ───────────────────────────────────── */
+function updateActionbar() {
+  const show = state.view === 'find' && (render.matchCount || 0) > 0 && !state.resultsVisible;
+  $('#actionbar').hidden = !show;
+}
+
 function setView(view) {
   state.view = view;
   const find = view === 'find';
@@ -554,7 +569,7 @@ function setView(view) {
   $('#view-saved').hidden = find;
   $('#tab-find').setAttribute('aria-selected', find ? 'true' : 'false');
   $('#tab-saved').setAttribute('aria-selected', find ? 'false' : 'true');
-  $('#actionbar').hidden = !(find && Number($('#ab-count').textContent) > 0);
+  updateActionbar();
   window.scrollTo(0, 0);
 }
 
@@ -625,6 +640,16 @@ function bind() {
     persistRecent();
     renderSaved();
   });
+
+  // 결과 목록이 화면에 보이면 하단 띠는 접힐니다(목록을 가리지 않게).
+  state.resultsVisible = false;
+  const resultsEl = document.querySelector('.results');
+  if (resultsEl && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      state.resultsVisible = entries[0].isIntersecting;
+      updateActionbar();
+    }, { rootMargin: '-15% 0px -25% 0px', threshold: 0 }).observe(resultsEl);
+  }
 
   // 공유 링크(#WLF00001138)로 열면 그 지원금을 바로 띄웁니다.
   window.addEventListener('hashchange', () => {
