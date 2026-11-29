@@ -661,7 +661,7 @@ function bind() {
     new IntersectionObserver((entries) => {
       state.resultsVisible = entries[0].isIntersecting;
       updateActionbar();
-    }, { rootMargin: '-15% 0px -25% 0px', threshold: 0 }).observe(resultsEl);
+    }, { rootMargin: '0px', threshold: 0 }).observe(resultsEl);
   }
 
   // 공유 링크(#WLF00001138)로 열면 그 지원금을 바로 띄웁니다.
