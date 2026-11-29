@@ -439,13 +439,6 @@ function renderDetailShell(item, detail, status, errorCode) {
   const tags = baseTags(item);
   if (tags.length) frag.appendChild(el('div', { class: 'd-tags' }, tags));
 
-  if (item.tel) {
-    frag.appendChild(el('div', { class: 'd-online' }, [
-      el('span', { html: svgIcon('<path d="M4 5h4l2 5-2.5 1.5a11 11 0 006 6L15 15l5 2v4a1 1 0 01-1 1A16 16 0 013 6a1 1 0 011-1z"/>', 18), 'aria-hidden': 'true' }),
-      el('span', { text: `대표 문의 ${item.tel}` }),
-    ]));
-  }
-
   const cta = el('div', { class: 'd-cta' });
   if (item.link && /^https?:\/\//.test(item.link)) {
     cta.appendChild(el('a', {
