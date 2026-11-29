@@ -4,6 +4,8 @@
    · 상세는 Worker(/api/detail)에서 30일 캐시로 받아 오고, 실패하면 목록 정보 + 복지로 링크로 안내합니다. */
 
 const WORKER_BASE = 'https://welfare-finder-proxy.incheon-airport-helper.workers.dev';
+// 응답 규격을 바꿀 때 올립니다(예전 응답이 CDN·브라우저에 남아 있지 않도록 주소에 붙입니다).
+const WORKER_VERSION = '2';
 
 /* 제휴·채널 슬롯: 주소가 정해지면 여기에 넣으면 푸터에 나타납니다. */
 const SITE = {
@@ -119,7 +121,7 @@ async function loadLive() {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const res = await fetch(`${WORKER_BASE}/api/services`, { signal: ctrl.signal });
+    const res = await fetch(`${WORKER_BASE}/api/services?v=${WORKER_VERSION}`, { signal: ctrl.signal });
     if (!res.ok) throw new Error('live ' + res.status);
     const data = await res.json();
     if (!data || !data.ok || !Array.isArray(data.items) || data.items.length === 0) throw new Error('live empty');
@@ -553,7 +555,7 @@ async function loadDetail(id, item) {
   try {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 12000);
-    const res = await fetch(`${WORKER_BASE}/api/detail?id=${encodeURIComponent(id)}`, { signal: ctrl.signal });
+    const res = await fetch(`${WORKER_BASE}/api/detail?id=${encodeURIComponent(id)}&v=${WORKER_VERSION}`, { signal: ctrl.signal });
     clearTimeout(timer);
     const data = await res.json().catch(() => null);
     if (!res.ok || !data || !data.ok || !data.detail) throw Object.assign(new Error('detail'), { code: data && data.code });
