@@ -10,6 +10,7 @@
 
 ```
 index.html            화면 뼈대
+DESIGN.md             색·타입·모션 토큰과 규칙
 assets/styles.css     스타일(색·간격 토큰은 :root 한 곳)
 assets/app.js         필터·상세·저장 로직 (프레임워크 없음)
 assets/fonts/         Pretendard 400/700 서브셋
@@ -19,6 +20,8 @@ data/services.json    복지서비스 목록 스냅샷 (461건, 원본 XML을 JS
 목록은 `data/services.json` 스냅샷으로 **즉시** 그리고, Cloudflare Worker(`/api/services`, 3시간 캐시)가
 응답하면 최신 목록으로 조용히 바꿔 끼웁니다. 필터링은 브라우저에서 하므로 조건을 바꿀 때 네트워크를 타지 않습니다.
 상세는 Worker(`/api/detail`, 30일 캐시)에서 받아오고, 실패하면 목록 정보와 복지로 링크로 안내합니다.
+
+`mobile-preview.html` 은 390×844 화면을 확인하는 검색 비공개 페이지입니다(앱 동작과 무관).
 
 ## 프록시(Cloudflare Worker)
 
