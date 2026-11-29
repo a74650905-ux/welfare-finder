@@ -336,6 +336,7 @@ function render() {
     note.hidden = true;
   }
 
+  syncChipsPressed();
   renderUntagged(untagged);
   renderSaved();
 }
