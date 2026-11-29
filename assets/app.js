@@ -62,7 +62,7 @@ const $ = (sel) => document.querySelector(sel);
 const STORE = {
   saved: 'welfarefinder.saved.v1',
   recent: 'welfarefinder.recent.v1',
-  detail: 'welfarefinder.detail.v2.',
+  detail: 'welfarefinder.detail.v3.',
 };
 
 /* ── 작은 DOM 도우미 ─────────────────────────────── */
