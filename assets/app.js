@@ -41,6 +41,7 @@ const state = {
   q: '',
   sort: 'popular',
   page: 1,
+  themeOpen: false,
   view: 'find',
   saved: new Set(),
   recent: [],
@@ -166,10 +167,21 @@ function buildChips() {
     render();
   })));
 
-  $('#theme-chips').replaceChildren(...THEME.filter((t) => themeCount(t) > 0).map((t) => chip(t, state.theme.has(t), () => {
-    if (state.theme.has(t)) state.theme.delete(t); else state.theme.add(t);
-    render();
-  })));
+  $('#theme-chips').replaceChildren(
+    ...THEME.filter((t) => themeCount(t) > 0)
+      .filter((t, i) => state.themeOpen || i < 8 || state.theme.has(t))
+      .map((t) => chip(t, state.theme.has(t), () => {
+        if (state.theme.has(t)) state.theme.delete(t); else state.theme.add(t);
+        render();
+      })),
+    el('button', {
+      type: 'button',
+      class: 'chip chip-more',
+      'aria-expanded': state.themeOpen ? 'true' : 'false',
+      text: state.themeOpen ? '접기' : `주제 ${THEME.filter((t) => themeCount(t) > 0).length - 8}개 더 보기`,
+      onclick: () => { state.themeOpen = !state.themeOpen; buildChips(); syncChipsPressed(); },
+    }),
+  );
 }
 
 /* ── 나이 ────────────────────────────────────────── */

@@ -221,6 +221,13 @@ button { font: inherit; color: inherit; }
   font-weight: 700;
 }
 .chip[aria-pressed="true"] .chip-mark { opacity: 1; transform: scale(1); }
+.chip-more {
+  border-style: dashed;
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--surface);
+  font-weight: 700;
+}
 .chip-mark {
   width: 14px; height: 14px;
   opacity: 0;
@@ -265,8 +272,7 @@ button { font: inherit; color: inherit; }
   color: var(--muted);
   flex: 1 1 12rem;
   min-width: 0;
-}
-.age-hint b { color: var(--accent); font-weight: 700; }
+}.age-hint b { color: var(--accent); font-weight: 700; }
 
 /* 더 좁히기 */
 .more {
@@ -418,6 +424,7 @@ button { font: inherit; color: inherit; }
 .item-body { min-width: 0; flex: 1; }
 
 .item-name {
+  display: block;
   font-size: 16px;
   font-weight: 700;
   line-height: 1.4;
@@ -426,23 +433,24 @@ button { font: inherit; color: inherit; }
   overflow-wrap: break-word;
 }
 .item-dept {
+  display: block;
   margin-top: 2px;
   font-size: 13px;
   color: var(--muted);
 }
 .item-dgst {
+  display: -webkit-box;
   margin-top: 6px;
   font-size: 14px;
   line-height: 1.55;
   color: var(--ink-2);
-  display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .item-tags {
-  margin-top: 8px;
   display: flex;
+  margin-top: 8px;
   flex-wrap: wrap;
   gap: 6px;
 }
@@ -804,6 +812,10 @@ button { font: inherit; color: inherit; }
 }
 
 /* ── 넓은 화면 ─────────────────────────────────────── */
+@media (max-width: 27rem) {
+  .age-hint { flex: 1 1 100%; }
+}
+
 @media (min-width: 40rem) {
   :root { --gutter: 24px; }
   body { padding-bottom: calc(96px + var(--safe-b)); }
