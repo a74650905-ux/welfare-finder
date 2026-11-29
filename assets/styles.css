@@ -98,8 +98,7 @@ button { font: inherit; color: inherit; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(245, 247, 250, 0.92);
-  backdrop-filter: blur(10px);
+  background: var(--canvas);
   border-bottom: 1px solid var(--line);
 }
 @supports not (backdrop-filter: blur(10px)) {
