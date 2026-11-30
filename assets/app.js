@@ -523,7 +523,9 @@ function updateDiagNext() {
     next.textContent = `결과 보기 (${n}건)`;
     live.replaceChildren(
       el('b', { text: `${n}건` }),
-      document.createTextNode(' — 지금 고른 조건에 맞는 지원금입니다.'),
+      document.createTextNode(n === 0
+        ? ' — 지금 고른 조건에 모두 맞는 지원금이 없어요. 조건을 하나 줄여 보세요.'
+        : ' — 지금 고른 조건에 맞는 지원금입니다.'),
     );
     live.hidden = false;
   } else {
@@ -836,7 +838,6 @@ function bind() {
     }
   });
   $('#diag-restart').addEventListener('click', restartDiag);
-  $('#diag-empty-restart').addEventListener('click', restartDiag);
 
   $('#age').addEventListener('input', (e) => {
     applyAge(e.target.value);
