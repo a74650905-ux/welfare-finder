@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f5f7fa">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/pretendard-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=12">
+<link rel="stylesheet" href="assets/styles.css?v=13">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -20,7 +20,8 @@
       <p>나이와 상황만 고르면 받을 수 있는 중앙부처 지원금을 바로 보여드려요.</p>
     </div>
     <nav class="tabs" aria-label="화면 전환">
-      <button type="button" class="tab" role="tab" id="tab-find" aria-controls="view-find" aria-selected="true">지원금 찾기</button>
+      <button type="button" class="tab" role="tab" id="tab-find" aria-controls="view-find" aria-selected="true">전체 검색</button>
+      <button type="button" class="tab" role="tab" id="tab-diag" aria-controls="view-diag" aria-selected="false">🎯 1분 맞춤 진단</button>
       <button type="button" class="tab" role="tab" id="tab-saved" aria-controls="view-saved" aria-selected="false">저장함 <span class="tab-count" id="saved-count" hidden>0</span></button>
     </nav>
   </div>
@@ -30,6 +31,19 @@
 
   <!-- ─────────── 지원금 찾기 ─────────── -->
   <section id="view-find" role="tabpanel" aria-labelledby="tab-find">
+
+    <div class="diag-entry-wrap">
+      <button type="button" class="diag-entry" id="diag-entry">
+        <span class="diag-entry-ico" aria-hidden="true">🎯</span>
+        <span class="diag-entry-body">
+          <span class="diag-entry-title">1분 맞춤 진단</span>
+          <span class="diag-entry-sub">세 가지만 고르면 내가 받을 수 있는 지원금만 모아 드려요.</span>
+        </span>
+        <span class="diag-entry-go" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+    </div>
 
     <div class="conds">
 
@@ -102,6 +116,45 @@
 
   </section>
 
+  <!-- ─────────── 1분 맞춤 진단 ─────────── -->
+  <section id="view-diag" role="tabpanel" aria-labelledby="tab-diag" hidden>
+
+    <div class="diag" id="diag-quiz">
+      <div class="diag-head">
+        <p class="diag-step" id="diag-step">1단계 / 3단계</p>
+        <div class="diag-prog" id="diag-prog" aria-hidden="true">
+          <span class="diag-prog-bar"></span>
+          <span class="diag-prog-bar"></span>
+          <span class="diag-prog-bar"></span>
+        </div>
+      </div>
+      <div class="diag-q">
+        <h2 id="diag-title">지금 어느 시기인가요?</h2>
+        <p class="diag-sub" id="diag-sub">복지로 생애주기 분류 그대로예요.</p>
+      </div>
+      <div class="diag-opts" id="diag-opts"></div>
+      <p class="diag-live" id="diag-live" hidden></p>
+      <p class="diag-hint">고른 답은 ‘다시 진단하기’로 언제든 바꿀 수 있어요. 답하지 않고 넘어가도 됩니다.</p>
+    </div>
+
+    <div class="diag-result" id="diag-result" hidden>
+      <div class="diag-summary">
+        <h2>조건에 맞는 지원금 <span id="diag-count">0</span>건</h2>
+        <div class="diag-chips" id="diag-chips"></div>
+        <button type="button" class="diag-restart" id="diag-restart">다시 진단하기</button>
+      </div>
+      <ul class="list" id="diag-list"></ul>
+      <div class="empty" id="diag-empty" hidden>
+        <p class="empty-title">조건에 맞는 지원금이 없어요</p>
+        <p class="empty-body">조건을 하나 줄이거나 다른 분야를 골라 다시 진단해 보세요.</p>
+        <button type="button" class="btn-ghost" id="diag-empty-restart">다시 진단하기</button>
+      </div>
+      <p class="diag-note" id="diag-note" hidden></p>
+    </div>
+
+    <p class="sr-only" role="status" aria-live="polite" id="diag-status"></p>
+  </section>
+
   <!-- ─────────── 저장함 ─────────── -->
   <section id="view-saved" role="tabpanel" aria-labelledby="tab-saved" hidden>
     <section class="results" aria-labelledby="saved-title">
@@ -147,6 +200,12 @@
   </div>
 </footer>
 
+<div class="diag-bar" id="diag-bar" hidden>
+  <button type="button" class="diag-prev" id="diag-prev">← 이전</button>
+  <button type="button" class="diag-skip" id="diag-skip">건너뛰기</button>
+  <button type="button" class="diag-next" id="diag-next">다음</button>
+</div>
+
 <div class="actionbar" id="actionbar" hidden>
   <p><b id="ab-count">0</b>건 찾았어요</p>
   <button type="button" id="ab-go">결과 보기</button>
@@ -166,6 +225,6 @@
   </div>
 </dialog>
 
-<script src="assets/app.js?v=12" defer></script>
+<script src="assets/app.js?v=13" defer></script>
 </body>
 </html>

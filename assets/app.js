@@ -378,6 +378,216 @@ function renderSaved() {
   $('#recent-empty').hidden = recentItems.length !== 0;
 }
 
+/* ── 1분 맞춤 진단 ───────────────────────────────── */
+/* 질문은 복지로 원문 필드에만 붙습니다.
+   ① life(생애주기) ② house(가구유형) ③ theme(관심주제) — 데이터에 실제로 있는 값만 씁니다. */
+const DIAG = [
+  {
+    key: 'life',
+    title: '지금 어느 시기인가요?',
+    sub: '복지로 생애주기 분류 그대로예요. 하나만 고르면 됩니다.',
+  },
+  {
+    key: 'house',
+    title: '지금 해당되는 상황이 있나요?',
+    sub: '여러 개를 고를 수 있어요. 해당되는 게 없으면 건너뛰어도 됩니다.',
+  },
+  {
+    key: 'theme',
+    title: '지금 필요한 도움은 어느 쪽인가요?',
+    sub: '복지로 관심주제 15가지예요. 여러 개를 고를 수 있어요.',
+  },
+];
+
+const diag = {
+  i: 0,
+  life: new Set(),
+  house: new Set(),
+  theme: new Set(),
+  done: false,
+  page: 1,
+};
+
+const diagSel = (key) => (key === 'life' ? diag.life : key === 'house' ? diag.house : diag.theme);
+const diagField = (key) => (key === 'life' ? 'nlife' : key === 'house' ? 'nhouse' : 'ntheme');
+
+/* 데이터에 실제로 등장하는 값만 선택지로 냅니다. */
+function diagOptions(key) {
+  const field = diagField(key);
+  const src = key === 'life' ? LIFE.map((l) => l.name) : key === 'house' ? HOUSE : THEME;
+  return src.filter((name) => state.items.some((it) => it[field].includes(norm(name))));
+}
+
+/* 생애주기는 고른 것 중 하나, 가구·주제는 고른 것 중 하나라도 걸리면 통과(같은 단계 안에서는 OR).
+   단계끼리는 모두 만족해야 합니다(AND). 복지로 한 건이 여러 생애주기·가구유형을 함께 갖기 때문입니다. */
+function diagMatch() {
+  const lifeSel = [...diag.life].map(norm);
+  const houseSel = [...diag.house].map(norm);
+  const themeSel = [...diag.theme].map(norm);
+
+  const base = state.items.filter((it) => {
+    if (houseSel.length && !houseSel.some((h) => it.nhouse.includes(h))) return false;
+    if (themeSel.length && !themeSel.some((t) => it.ntheme.includes(t))) return false;
+    return true;
+  });
+
+  const matched = lifeSel.length ? base.filter((it) => lifeSel.some((l) => it.nlife.includes(l))) : base;
+  const untagged = lifeSel.length ? base.filter((it) => it.nlife.length === 0) : [];
+  return { matched: sortItems(matched), untagged };
+}
+
+function renderDiag() {
+  const quiz = !diag.done;
+  const onDiag = state.view === 'diag';
+  $('#diag-quiz').hidden = !quiz;
+  $('#diag-result').hidden = quiz;
+  $('#diag-bar').hidden = !(quiz && onDiag);
+  if (quiz) renderQuiz(); else renderDiagResult();
+}
+
+function renderQuiz() {
+  const step = DIAG[diag.i];
+  const sel = diagSel(step.key);
+
+  $('#diag-step').textContent = `${diag.i + 1}단계 / ${DIAG.length}단계`;
+  document.querySelectorAll('#diag-prog .diag-prog-bar').forEach((bar, i) => {
+    bar.classList.toggle('on', i <= diag.i);
+  });
+  $('#diag-title').textContent = step.title;
+  $('#diag-sub').textContent = step.sub;
+
+  const opts = $('#diag-opts');
+  const names = diagOptions(step.key);
+
+  if (step.key === 'life') {
+    opts.className = 'diag-opts';
+    opts.replaceChildren(...names.map((name) => el('button', {
+      type: 'button',
+      class: 'opt',
+      'aria-pressed': sel.has(name) ? 'true' : 'false',
+      onclick: () => {
+        if (sel.has(name)) sel.delete(name);
+        else { sel.clear(); sel.add(name); }
+        renderQuiz();
+        announceDiag();
+      },
+    }, [
+      el('span', { class: 'opt-label', text: name }),
+      el('span', { class: 'opt-mark', html: ICON_CHECK, 'aria-hidden': 'true' }),
+    ])));
+  } else {
+    opts.className = 'diag-opts chips';
+    const nodes = names.map((name) => {
+      const btn = chip(name, sel.has(name), () => {
+        if (sel.has(name)) sel.delete(name); else sel.add(name);
+        syncDiagChips(step.key);
+        announceDiag();
+      });
+      btn.dataset.value = name;
+      return btn;
+    });
+    if (step.key === 'house') {
+      const none = chip('해당 없음', sel.size === 0, () => {
+        sel.clear();
+        syncDiagChips(step.key);
+        announceDiag();
+      });
+      none.dataset.value = '__none__';
+      nodes.push(none);
+    }
+    opts.replaceChildren(...nodes);
+  }
+
+  $('#diag-prev').hidden = diag.i === 0;
+  $('#diag-skip').hidden = diag.i === DIAG.length - 1;
+  updateDiagNext();
+}
+
+function syncDiagChips(key) {
+  const sel = diagSel(key);
+  $('#diag-opts').querySelectorAll('.chip').forEach((btn) => {
+    const v = btn.dataset.value;
+    const on = v === '__none__' ? sel.size === 0 : sel.has(v);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  updateDiagNext();
+}
+
+function updateDiagNext() {
+  const last = diag.i === DIAG.length - 1;
+  const next = $('#diag-next');
+  const live = $('#diag-live');
+  if (last) {
+    const n = diagMatch().matched.length;
+    next.textContent = `결과 보기 (${n}건)`;
+    live.replaceChildren(
+      el('b', { text: `${n}건` }),
+      document.createTextNode(' — 지금 고른 조건에 맞는 지원금입니다.'),
+    );
+    live.hidden = false;
+  } else {
+    next.textContent = '다음';
+    live.hidden = true;
+    live.replaceChildren();
+  }
+}
+
+function announceDiag() {
+  const step = DIAG[diag.i];
+  const n = diagMatch().matched.length;
+  $('#diag-status').textContent = `${diag.i + 1}단계. ${step.title} 조건에 맞는 지원금 ${n}건.`;
+}
+
+function renderDiagResult() {
+  const { matched, untagged } = diagMatch();
+  $('#diag-count').textContent = String(matched.length);
+
+  const chips = [];
+  const addChips = (prefix, set) => {
+    for (const v of set) chips.push(el('span', { class: 'diag-chip', text: `${prefix} ${v}` }));
+  };
+  addChips('생애', diag.life);
+  addChips('상황', diag.house);
+  addChips('분야', diag.theme);
+  if (!chips.length) chips.push(el('span', { class: 'diag-chip diag-chip-none', text: '고른 조건 없음 — 전체' }));
+  $('#diag-chips').replaceChildren(...chips);
+
+  const list = $('#diag-list');
+  const visible = matched.slice(0, diag.page * PAGE_SIZE);
+  list.replaceChildren(...visible.map(itemNode));
+  if (matched.length > visible.length) {
+    list.appendChild(el('li', null, [el('button', {
+      type: 'button',
+      class: 'load-more',
+      text: `더 보기 (${matched.length - visible.length}건 남음)`,
+      onclick: () => { diag.page += 1; renderDiagResult(); },
+    })]));
+  }
+  list.hidden = matched.length === 0;
+  $('#diag-empty').hidden = matched.length !== 0;
+
+  const note = $('#diag-note');
+  if (untagged.length) {
+    note.replaceChildren(
+      el('b', { text: `생애주기 표시가 없는 지원금 ${untagged.length}건은 이 진단에서 빠졌습니다. ` }),
+      el('span', { text: '복지로에 생애주기 구분이 비어 있어 해당 여부를 확인할 수 없습니다. ‘전체 검색’에서 따로 볼 수 있어요.' }),
+    );
+    note.hidden = false;
+  } else {
+    note.hidden = true;
+  }
+
+  $('#diag-status').textContent = `진단 결과. 조건에 맞는 지원금 ${matched.length}건.`;
+}
+
+function restartDiag() {
+  diag.done = false;
+  diag.i = 0;
+  diag.page = 1;
+  renderDiag();
+  window.scrollTo(0, 0);
+}
+
 /* ── 상세 ────────────────────────────────────────── */
 const sheet = $('#sheet');
 let lastFocus = null;
@@ -577,11 +787,17 @@ function updateActionbar() {
 
 function setView(view) {
   state.view = view;
-  const find = view === 'find';
-  $('#view-find').hidden = !find;
-  $('#view-saved').hidden = find;
-  $('#tab-find').setAttribute('aria-selected', find ? 'true' : 'false');
-  $('#tab-saved').setAttribute('aria-selected', find ? 'false' : 'true');
+  const isFind = view === 'find';
+  const isDiag = view === 'diag';
+  const isSaved = view === 'saved';
+  $('#view-find').hidden = !isFind;
+  $('#view-diag').hidden = !isDiag;
+  $('#view-saved').hidden = !isSaved;
+  $('#tab-find').setAttribute('aria-selected', isFind ? 'true' : 'false');
+  $('#tab-diag').setAttribute('aria-selected', isDiag ? 'true' : 'false');
+  $('#tab-saved').setAttribute('aria-selected', isSaved ? 'true' : 'false');
+  if (isDiag) renderDiag();
+  else $('#diag-bar').hidden = true;
   updateActionbar();
   window.scrollTo(0, 0);
 }
@@ -589,8 +805,32 @@ function setView(view) {
 /* ── 초기화 ──────────────────────────────────────── */
 function bind() {
   $('#tab-find').addEventListener('click', () => setView('find'));
+  $('#tab-diag').addEventListener('click', () => setView('diag'));
   $('#tab-saved').addEventListener('click', () => setView('saved'));
   $('#go-find').addEventListener('click', () => setView('find'));
+
+  /* 진단 */
+  $('#diag-entry').addEventListener('click', () => setView('diag'));
+  $('#diag-prev').addEventListener('click', () => {
+    if (diag.i > 0) { diag.i -= 1; renderQuiz(); window.scrollTo(0, 0); }
+  });
+  $('#diag-skip').addEventListener('click', () => {
+    if (diag.i < DIAG.length - 1) { diag.i += 1; renderQuiz(); window.scrollTo(0, 0); }
+  });
+  $('#diag-next').addEventListener('click', () => {
+    if (diag.i < DIAG.length - 1) {
+      diag.i += 1;
+      renderQuiz();
+      window.scrollTo(0, 0);
+    } else {
+      diag.done = true;
+      diag.page = 1;
+      renderDiag();
+      window.scrollTo(0, 0);
+    }
+  });
+  $('#diag-restart').addEventListener('click', restartDiag);
+  $('#diag-empty-restart').addEventListener('click', restartDiag);
 
   $('#age').addEventListener('input', (e) => {
     applyAge(e.target.value);
@@ -701,6 +941,7 @@ async function boot() {
       applyDataset(live, 'live');
       buildChips();
       render();
+      if (state.view === 'diag') renderDiag();
     }
   } catch (_) { /* 스냅샷 유지 */ }
 
