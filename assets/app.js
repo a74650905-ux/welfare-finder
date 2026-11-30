@@ -501,6 +501,7 @@ function renderQuiz() {
   $('#diag-prev').hidden = diag.i === 0;
   $('#diag-skip').hidden = diag.i === DIAG.length - 1;
   updateDiagNext();
+  announceDiag();
 }
 
 function syncDiagChips(key) {
@@ -544,7 +545,12 @@ function renderDiagResult() {
 
   const chips = [];
   const addChips = (prefix, set) => {
-    for (const v of set) chips.push(el('span', { class: 'diag-chip', text: `${prefix} ${v}` }));
+    for (const v of set) {
+      chips.push(el('span', { class: 'diag-chip' }, [
+        el('span', { class: 'diag-chip-k', text: prefix }),
+        el('span', { text: v }),
+      ]));
+    }
   };
   addChips('생애', diag.life);
   addChips('상황', diag.house);
@@ -569,7 +575,7 @@ function renderDiagResult() {
   const note = $('#diag-note');
   if (untagged.length) {
     note.replaceChildren(
-      el('b', { text: `생애주기 표시가 없는 지원금 ${untagged.length}건은 이 진단에서 빠졌습니다. ` }),
+      el('b', { text: `고른 조건에는 해당하지만 생애주기 표시가 없는 지원금 ${untagged.length}건은 진단에서 뺐습니다. ` }),
       el('span', { text: '복지로에 생애주기 구분이 비어 있어 해당 여부를 확인할 수 없습니다. ‘전체 검색’에서 따로 볼 수 있어요.' }),
     );
     note.hidden = false;
