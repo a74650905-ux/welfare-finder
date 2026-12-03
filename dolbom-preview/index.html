@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>돌봄 찾기 — 경기도 활동지원 기관·신청 안내</title>
+<meta name="description" content="경기도 장애인 활동지원 기관 262곳을 거리순으로 찾고, 신청 5단계와 서류 9종 체크리스트, 이사할 때 수급자격이 어떻게 되는지 한 화면에서 확인하세요. 공공데이터 기준.">
+<meta name="theme-color" content="#f4f6f5">
+<meta property="og:title" content="돌봄 찾기 — 우리 동네 활동지원 기관과 신청 안내">
+<meta property="og:description" content="경기도 활동지원 기관 262곳 거리순 검색 · 신청 5단계 · 서류 9종 체크리스트 · 이사 시 전출입 안내">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/pretendard-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.2 12 3l9 7.2"/>
+          <path d="M5.5 9.4V20h13V9.4"/>
+          <path d="M12 17.3s-2.9-1.7-2.9-3.6a1.7 1.7 0 0 1 2.9-1.2 1.7 1.7 0 0 1 2.9 1.2c0 1.9-2.9 3.6-2.9 3.6Z"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>돌봄 찾기</h1>
+        <p>경기도 활동지원 기관과 신청 안내</p>
+      </div>
+    </div>
+    <button type="button" class="font-btn" id="font-toggle" aria-pressed="false" title="글씨 크게 보기">
+      <span aria-hidden="true">가</span><span class="font-btn-plus" aria-hidden="true">+</span>
+      <span class="sr-only">글씨 크게 보기</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ═════════ 기관 찾기 ═════════ -->
+  <section id="view-find" role="tabpanel" aria-labelledby="tab-find" tabindex="-1">
+
+    <div class="search-row">
+      <label class="sr-only" for="q">기관 이름이나 주소로 찾기</label>
+      <div class="search-field">
+        <svg class="search-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="기관 이름이나 주소로 찾기">
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="select-wrap">
+        <label class="sr-only" for="sgg">시·군·구 선택</label>
+        <select id="sgg">
+          <option value="">경기도 전체</option>
+        </select>
+      </div>
+      <button type="button" class="geo-btn" id="geo-btn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>
+        </svg>
+        내 위치
+      </button>
+    </div>
+
+    <div class="chips" role="group" aria-label="서비스 종류로 거르기">
+      <button type="button" class="chip is-on" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-filter="bath" aria-pressed="false">방문목욕</button>
+      <button type="button" class="chip" data-filter="nurse" aria-pressed="false">방문간호</button>
+    </div>
+
+    <div class="result-head">
+      <p class="result-count" id="result-count" aria-live="polite">기관을 불러오는 중…</p>
+      <div class="seg" role="group" aria-label="정렬 기준">
+        <button type="button" class="seg-btn is-on" data-sort="name" aria-pressed="true">이름순</button>
+        <button type="button" class="seg-btn" data-sort="dist" aria-pressed="false" disabled>거리순</button>
+      </div>
+    </div>
+
+    <p class="geo-note" id="geo-note" hidden></p>
+
+    <ul class="cards" id="list"></ul>
+
+    <div class="empty" id="empty" hidden>
+      <p class="empty-title">조건에 맞는 기관이 없어요.</p>
+      <p class="empty-body">시·군·구를 넓히거나 검색어를 짧게 바꿔 보세요.</p>
+      <button type="button" class="btn ghost" id="reset-filter">조건 초기화</button>
+    </div>
+
+    <button type="button" class="more" id="more" hidden>기관 더 보기</button>
+
+    <section class="note-card">
+      <h2>65세 이상 어르신 돌봄은</h2>
+      <p>방문요양·방문목욕·방문간호를 노인장기요양보험에서 받으시는 경우, 기관은 국민건강보험공단의 <strong>장기요양기관 찾기</strong>에서 확인하실 수 있어요.</p>
+      <a class="link-out" href="https://www.longtermcare.or.kr/" target="_blank" rel="noopener">노인장기요양보험 홈페이지 열기</a>
+    </section>
+
+    <details class="src">
+      <summary>이 목록은 어디서 왔나요?</summary>
+      <ul>
+        <li><strong>경기데이터드림</strong> 「경기도_시군별 장애인활동지원기관 현황」(경기도장애인복지종합지원센터 누림센터 제공, 기준일 2026-01-22) — 기관명·주소·전화·홈페이지·급여 구분·좌표</li>
+        <li><strong>공공데이터포털</strong> 「한국사회보장정보원_사회서비스 제공기관 정보 검색」(15057683, 이용허락범위 제한 없음) — 2026-12-03 조회분 중 사업구분 ‘장애인활동지원’, 주소지가 경기도인 기관을 더했습니다.</li>
+        <li>두 자료를 기관명·전화번호로 대조해 중복을 합쳤고, 누림센터 자료에 없는 기관은 도로명주소를 좌표로 바꿔 거리를 계산했습니다(오픈스트리트맵). 좌표가 없는 6곳은 거리를 표시하지 않습니다.</li>
+        <li>주소지가 경기도 밖인 기관(서울·인천 등에서 경기도로 서비스하는 곳)은 ‘우리 동네’ 목록에서 뺐습니다. 그런 기관까지 보시려면 <a href="https://www.socialservice.or.kr/" target="_blank" rel="noopener">사회서비스 전자바우처</a>에서 확인하세요.</li>
+        <li>기관은 새로 생기거나 지정이 바뀔 수 있어요. 방문 전에 전화로 한 번 확인하시길 권합니다.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ═════════ 신청 안내 ═════════ -->
+  <section id="view-apply" role="tabpanel" aria-labelledby="tab-apply" tabindex="-1" hidden>
+
+    <div class="lead">
+      <h2>활동지원 신청, 이 순서로 진행돼요</h2>
+      <p>주민센터에 서류를 내면, 국민연금공단이 집으로 방문조사를 나오고, 시·군·구가 등급을 정합니다. 마지막에 기관과 계약하면 서비스를 받으실 수 있어요.</p>
+    </div>
+
+    <ul class="facts">
+      <li><span class="fact-k">대상</span><span class="fact-v">만 6세 ~ 65세 미만 등록 장애인</span></li>
+      <li><span class="fact-k">소득</span><span class="fact-v">소득과 상관없이 신청 가능</span></li>
+      <li><span class="fact-k">자격 유지</span><span class="fact-v">3년마다 갱신 (종료 90~30일 전 신청)</span></li>
+    </ul>
+
+    <h2 class="sec-title">신청 5단계</h2>
+    <ol class="steps">
+      <li>
+        <span class="step-no" aria-hidden="true">1</span>
+        <div class="step-body">
+          <h3>신청·접수</h3>
+          <p>주민등록상 주소지 <strong>읍·면·동 주민센터</strong>에 냅니다. <strong>국민연금공단 지사</strong>(전국 어디서나)에서도 접수를 도와주고, <strong>복지로</strong>에서 온라인 신청도 됩니다.</p>
+          <p class="step-sub">본인·가족·친족, 사회복지담당 공무원, 시장·군수가 지정한 사람이 신청할 수 있어요. 대리인이 가면 신분증을 챙기세요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">2</span>
+        <div class="step-body">
+          <h3>방문조사</h3>
+          <p>국민연금공단 직원이 <strong>가정을 방문</strong>해 서비스 지원 종합조사를 합니다. 혼자서 하기 어려운 일이 얼마나 되는지 여쭤봐요.</p>
+          <p class="step-sub">조사를 두 번 이상 거부하거나 피하면 신청이 각하될 수 있으니, 방문 일정을 꼭 잡아 주세요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">3</span>
+        <div class="step-body">
+          <h3>수급자격 심의</h3>
+          <p>시·군·구에 있는 <strong>수급자격심의위원회</strong>가 조사 결과를 보고 수급자격과 활동지원 등급(1~15구간)을 정합니다.</p>
+          <p class="step-sub">종합점수 42점 이상이면 수급자격이 인정돼요. 점수가 높을수록 월 한도 시간이 많습니다.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">4</span>
+        <div class="step-body">
+          <h3>결과 통지</h3>
+          <p>지자체가 <strong>활동지원등급 결정 결과를 통지</strong>합니다. 통지서에 등급, 월 한도액, 유효기간이 적혀 있어요.</p>
+          <p class="step-sub">결과에 이의가 있으면 통보받은 날부터 <strong>90일 이내</strong>에 시·군·구에 이의신청을 할 수 있어요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">5</span>
+        <div class="step-body">
+          <h3>기관 계약</h3>
+          <p>결정통지서와 표준급여이용계획서를 들고 <strong>원하는 활동지원기관</strong>에 전화하거나 방문해 계약합니다. 계약한 날부터 서비스를 받아요.</p>
+          <p class="step-sub">다른 지역 기관도 고를 수 있습니다. 1곳에 몰리면 연결이 늦어질 수 있으니 두세 곳에 함께 문의해 보세요.</p>
+        </div>
+      </li>
+    </ol>
+
+    <h2 class="sec-title">내가 챙길 서류 9종</h2>
+    <p class="sec-desc">신청자분이 준비하는 6종과, 주민센터에서 확인하는 3종이에요. 받는 곳에 따라 생략되는 서류가 있으니 방문 전에 전화로 확인하면 좋아요.</p>
+
+    <div class="check-head">
+      <p class="check-count"><strong id="check-done">0</strong> / 9 준비 완료</p>
+      <button type="button" class="btn tiny ghost" id="check-reset">체크 비우기</button>
+    </div>
+    <div class="progress" role="progressbar" aria-labelledby="check-done-label" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="progress">
+      <span id="progress-bar"></span>
+    </div>
+    <p class="sr-only" id="check-done-label">서류 준비 진행률</p>
+
+    <ul class="checklist" id="checklist">
+      <li class="check-group">신청자가 준비해요</li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d1">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">사회복지서비스 및 급여제공(변경)신청서</span><span class="check-sub">주민센터에 비치되어 있어요. 가서 작성해도 됩니다.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d2">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">바우처카드 발급 신청 및 개인정보 동의서</span><span class="check-sub">서비스 이용 대금을 결제할 카드예요. 함께 작성합니다.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d3">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">장애 정도를 확인할 수 있는 서류</span><span class="check-sub">공무원이 전산으로 확인할 수 없거나, 적힌 내용이 다를 때만 냅니다.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d4">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">장애 정도 심사 서류</span><span class="check-sub">장애 정도 심사 대상자인 경우에만 해당돼요.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d5">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">건강보험증 사본</span><span class="check-sub">가구원 수를 확인하는 데 씁니다. 주민등록표와 구성원이 같으면 내지 않아도 돼요.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d6">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">본인부담금을 돌려받을 통장 사본</span><span class="check-sub">본인 명의 계좌요. 미성년자나 의사능력이 없으시면 가족 명의도 됩니다.</span></span>
+        </label>
+      </li>
+      <li class="check-group">주민센터에서 확인해요</li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d7">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">주민등록등본 (가족관계등록부 등)</span><span class="check-sub">대부분 전산으로 확인되지만, 안 되면 따로 내야 해요.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d8">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">장애등록현황 (장애유형·정도)</span><span class="check-sub">행정 전산에서 확인합니다.</span></span>
+        </label>
+      </li>
+      <li>
+        <label class="check">
+          <input type="checkbox" data-doc="d9">
+          <span class="box" aria-hidden="true"></span>
+          <span class="check-body"><span class="check-name">의료급여·차상위계층 여부</span><span class="check-sub">본인부담금을 매길 때 쓰는 자료예요. 해당되면 꼭 알려 주세요.</span></span>
+        </label>
+      </li>
+    </ul>
+    <p class="check-save">체크한 내용은 이 브라우저에 저장돼요. 폰을 바꾸면 다시 체크해 주세요.</p>
+
+    <h2 class="sec-title">얼마나 내나요?</h2>
+    <table class="table">
+      <caption class="sr-only">2026년 활동지원급여 본인부담금</caption>
+      <thead>
+        <tr><th scope="col">소득 구간</th><th scope="col">본인부담</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>생계·의료급여 수급자</td><td class="num">면제</td></tr>
+        <tr><td>차상위계층</td><td class="num">월 2만원</td></tr>
+        <tr><td>기준 중위소득 70% 이하</td><td class="num">4%</td></tr>
+        <tr><td>120% 이하</td><td class="num">6%</td></tr>
+        <tr><td>180% 이하</td><td class="num">8%</td></tr>
+        <tr><td>180% 초과</td><td class="num">10%</td></tr>
+      </tbody>
+    </table>
+    <p class="table-note">월 한도액에 붙는 비율이고, 2026년 본인부담 상한은 월 216,200원입니다. 실제 금액은 결정된 구간과 소득에 따라 달라요. (2026 장애인활동지원 사업안내)</p>
+
+    <section class="note-card">
+      <h2>준비물이 어려우면</h2>
+      <p>거동이 불편해 직접 가기 어려우면 <strong>국민연금공단 지사</strong>에 연락해 찾아가는 접수 지원을 요청할 수 있어요. 복지로 온라인 신청도 있습니다.</p>
+      <div class="link-row">
+        <a class="link-out" href="https://www.bokjiro.go.kr/" target="_blank" rel="noopener">복지로에서 신청</a>
+        <a class="link-out" href="https://www.nps.or.kr/" target="_blank" rel="noopener">국민연금공단 지사 찾기</a>
+      </div>
+    </section>
+
+    <details class="src">
+      <summary>이 안내의 근거</summary>
+      <ul>
+        <li>보건복지부 「2026 장애인활동지원 사업안내」 — 신청 장소·제출서류·선정기준(종합점수 42점 이상)·본인부담금·유효기간</li>
+        <li>사회서비스 전자바우처 FAQ 「장애인활동지원 신청방법 및 구비서류」 — 제출서류 9종</li>
+        <li>보건복지부 장애인활동지원제도 안내 — 선정 절차 5단계, 이의신청 90일</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ═════════ 이사했어요 ═════════ -->
+  <section id="view-move" role="tabpanel" aria-labelledby="tab-move" tabindex="-1" hidden>
+
+    <div class="lead">
+      <h2>이사를 가도 수급자격은 자동으로 넘어갑니다</h2>
+      <p>주민등록을 옮기면 활동지원 수급 정보가 <strong>전입지 행정동으로 자동 전송</strong>됩니다. 새로 신청서를 낼 필요는 없어요.</p>
+    </div>
+
+    <div class="big-note">
+      <span class="big-note-k">기억할 것</span>
+      <p>자동으로 넘어가는 건 <strong>수급자격</strong>까지예요. <strong>기관과의 계약</strong>은 새 지역 기관과 다시 해야 합니다.</p>
+    </div>
+
+    <ol class="steps compact">
+      <li>
+        <span class="step-no" aria-hidden="true">1</span>
+        <div class="step-body">
+          <h3>새 주소로 전입신고</h3>
+          <p>주민센터나 정부24에서 전입신고를 합니다. 이때 활동지원 수급자라는 사실을 함께 말하면 처리가 빨라요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">2</span>
+        <div class="step-body">
+          <h3>수급 정보가 자동으로 이전</h3>
+          <p>기존 수급 정보와 신청 정보가 전입지 행정동으로 넘어갑니다. 급여 비용은 <strong>전출한 달까지는 전출지 예산</strong>, <strong>다음 달부터는 전입지 예산</strong>으로 처리돼요.</p>
+        </div>
+      </li>
+      <li>
+        <span class="step-no" aria-hidden="true">3</span>
+        <div class="step-body">
+          <h3>새 지역 기관과 계약</h3>
+          <p>결정통지서와 표준급여이용계획서를 들고 새 동네 기관에 연락하세요. 기존 기관에서 계속 받고 싶다면 그 기관에 먼저 물어보세요. 다른 지역 기관도 선택할 수 있습니다.</p>
+        </div>
+      </li>
+    </ol>
+
+    <h2 class="sec-title">전화로 확인하면 좋은 것</h2>
+    <ul class="ask-list">
+      <li>“전입신고했는데 활동지원 수급 정보가 넘어갔나요?”<span>— 새 주민센터 장애인복지 담당</span></li>
+      <li>“이번 달 급여는 어느 쪽에서 나가나요?”<span>— 급여일이 걸치면 헷갈릴 수 있어요</span></li>
+      <li>“새 기관과 계약하려면 서류를 또 내야 하나요?”<span>— 기관마다 요구가 다를 수 있어요</span></li>
+      <li>“갱신 시기가 다가오는데 그대로 하면 되나요?”<span>— 유효기간은 그대로 이어집니다</span></li>
+    </ul>
+
+    <section class="note-card warn">
+      <h2>이런 경우엔 미리 확인하세요</h2>
+      <ul class="dot">
+        <li>주민등록 주소지와 실제 사는 곳이 다를 때 — 방문조사와 심의가 달라질 수 있어요.</li>
+        <li>다른 시·군·구로 옮겨 담당 창구가 바뀔 때 — 현장에서 서류를 다시 요구하는 경우가 있다는 보도가 있습니다. (더인디고 2025-05-08)</li>
+        <li>65세가 다가올 때 — 65세 생일이 속한 달의 다음 달까지만 수급자격이 인정되고, 이후에는 장기요양 판정 결과에 따라 달라져요.</li>
+      </ul>
+    </section>
+
+    <section class="note-card">
+      <h2>문의처</h2>
+      <ul class="contact">
+        <li><span>보건복지상담센터</span><a href="tel:129">129</a></li>
+        <li><span>국민연금공단</span><a href="tel:1355">1355</a></li>
+        <li><span>사회서비스 전자바우처</span><a href="https://www.socialservice.or.kr/" target="_blank" rel="noopener">홈페이지</a></li>
+      </ul>
+    </section>
+
+    <details class="src">
+      <summary>이 안내의 근거</summary>
+      <ul>
+        <li>보건복지부 「2026 장애인활동지원 사업안내」 Ⅵ-1. 수급자 자격관리 — <strong>나. 전출입 처리</strong>: “활동지원급여 수급자 또는 신청자의 전출입 발생 시 대상자의 기존 수급정보 및 신청정보는 전입지 행정동으로 자동 전송됨”, “전출입 시 해당 월까지는 전출지 예산으로 지급처리, 다음 달부터는 전입지 예산으로 지급처리”</li>
+        <li>같은 안내서 Ⅳ. 활동지원기관 선택 — “다른 지역의 활동지원기관 선택 가능”</li>
+        <li>더인디고 2025-05-08 보도 — 다른 시로 이사하면 활동지원서비스를 다시 신청해야 한다는 사례. 제도(자동 전출입)와 현장 안내가 다를 수 있어 확인 전화를 권합니다.</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="화면 전환">
+  <button type="button" class="tab is-on" role="tab" id="tab-find" aria-controls="view-find" aria-selected="true">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+    </svg>
+    <span>기관 찾기</span>
+  </button>
+  <button type="button" class="tab" role="tab" id="tab-apply" aria-controls="view-apply" aria-selected="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/>
+      <path d="M8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/>
+      <path d="m9 13 2 2 4-4"/>
+    </svg>
+    <span>신청 안내</span>
+  </button>
+  <button type="button" class="tab" role="tab" id="tab-move" aria-controls="view-move" aria-selected="false">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 11.5 12 4l9 7.5"/><path d="M6 10.5V20h12v-9.5"/>
+      <path d="M10 20v-5h4v5"/>
+    </svg>
+    <span>이사했어요</span>
+  </button>
+</nav>
+
+<footer class="foot">
+  <p>돌봄 찾기는 공개된 공공데이터로 만든 무료 안내 도구입니다. 신청·결정은 주민센터와 국민연금공단, 시·군·구가 합니다.</p>
+  <p class="foot-small">기관 262곳 · 데이터 기준 2026-01-22 (누림센터) / 2026-12-03 (전자바우처)</p>
+</footer>
+
+<script src="assets/app.js?v=1" defer></script>
+</body>
+</html>
