@@ -5,11 +5,16 @@
 <title>돌봄 찾기 — 390px 미리보기</title>
 <style>
   html, body { margin: 0; background: #d9dedb; }
-  .phone { width: 390px; background: #fff; }
-  iframe { display: block; width: 390px; height: 3000px; border: 0; }
+  .row { display: flex; gap: 16px; padding: 0; align-items: flex-start; }
+  iframe { display: block; width: 390px; border: 0; background: #fff; }
+  #fold { height: 844px; }
+  #full { height: 3200px; }
 </style>
 </head>
 <body>
-<div class="phone"><iframe id="f" src="./index.html?v=3" title="390 미리보기"></iframe></div>
+<div class="row">
+  <iframe id="fold" src="./index.html?v=3" title="390 접힌 화면"></iframe>
+  <iframe id="full" src="./index.html?v=3" title="390 전체 길이"></iframe>
+</div>
 </body>
 </html>
