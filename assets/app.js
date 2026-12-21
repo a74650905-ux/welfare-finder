@@ -228,7 +228,10 @@ function applyAge(value) {
 function syncChipsPressed() {
   const setPressed = (box, isOn) => {
     box.querySelectorAll('.chip').forEach((btn) => {
-      const label = btn.querySelector('span:last-child').textContent;
+      if (btn.classList.contains('chip-more')) return; // 펼침 버튼은 라벨 span이 없고 aria-expanded를 씁니다.
+      const labelSpan = btn.querySelector('span:last-child');
+      if (!labelSpan) return;
+      const label = labelSpan.textContent;
       btn.setAttribute('aria-pressed', isOn(label) ? 'true' : 'false');
     });
   };
